@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Settings
+Comment=Change desktop and system settings
+Keywords=settings;system;configure;config;
+Exec=/opt/jappeos_settings/jappeos_settings
+Icon=preferences-system
+Type=Application
+Categories=System;Utility;Settings;
+StartupNotify=true
+StartupWMClass=org.jappeos.jappeos_settings
