@@ -165,8 +165,9 @@ class _AppearancePageState extends State<AppearancePage> {
                   leading: const Icon(Icons.shuffle),
                   value: _random,
                   onChanged: (v) async {
+                    final wallpaper = v ? null : _wallpaperFallbackFile;
                     try {
-                      await _setWallpaper(null);
+                      await _setWallpaper(wallpaper);
                     } catch (e) {
                       debugPrint("Failed to set random wallpaper.");
                     }
