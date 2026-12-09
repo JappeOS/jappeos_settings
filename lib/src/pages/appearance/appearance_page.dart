@@ -18,9 +18,10 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:jappeos_services/jappeos_services.dart';
 import 'package:provider/provider.dart';
-import 'package:shadcn_flutter/shadcn_flutter.dart';
+import 'package:shadcn_flutter/shadcn_flutter.dart' hide ColorScheme;
 
 import '../../model/search_entry.dart';
 import '../../providers/navigation_provider.dart';
@@ -34,11 +35,19 @@ class AppearancePage extends StatefulWidget {
   static const kPage = NavItem.appearance;
   static final searchEntries = PageSearchEntries([
     SearchEntry(
+      id: 'appearance-theme',
+      page: kPage,
+      section: 'Theme',
+      title: '',
+      description: 'Change your color-scheme.',
+      keywords: ['theme', 'color', 'scheme', 'light', 'dark', 'mode'],
+    ),
+    SearchEntry(
       id: 'appearance-wallpaper',
       page: kPage,
       section: 'Wallpaper',
       title: '',
-      description: 'Change your desktop wallpaper',
+      description: 'Change your desktop wallpaper.',
       keywords: ['background', 'desktop', 'image', 'picture'],
     ),
     SearchEntry(
@@ -61,7 +70,8 @@ class _AppearancePageState extends State<AppearancePage> {
   static const String kWallpaperPath = "/usr/share/backgrounds/";
   static const List<String> kSupportedWallpaperExtensions = ['jpg', 'jpeg', 'png'];
   final Map<String, GlobalKey> _searchEntryKeys = {};
-  bool get _random => _wallpaperFile == null;
+  ColorScheme _currentColorScheme = ColorScheme.light;
+  bool get _randomWallpaper => _wallpaperFile == null;
   bool _wallpaperHover = false;
   File? _wallpaperFallbackFile;
   File? _wallpaperFile;
@@ -139,6 +149,94 @@ class _AppearancePageState extends State<AppearancePage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    return SettingsPageBase(
+      page: AppearancePage.kPage,
+      onGetSearchKey: (id) => _searchEntryKeys[id],
+      services: [
+        context.watch<DesktopSettingsService>()
+      ],
+      children: [
+        _buildThemeTile(theme),
+        _buildWallpaperTile(theme),
+      ],
+    );
+  }
+
+  Widget _buildThemeTile(ThemeData theme) {
+    Widget el<T>(T value, String title, SvgPicture child) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6 * theme.scaling,
+        children: [
+          RadioCard(
+            value: value,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: 180),
+              child: child,
+            ),
+          ),
+          Builder(
+            builder: (context) {
+              final theme = Theme.of(context);
+              final group = Data.of<RadioGroupData<T>>(context);
+              final isSelected = group.selectedItem == value;
+
+              return Text(
+                title,
+                style: isSelected
+                    ? theme.typography.bold
+                    : theme.typography.normal,
+              );
+            },
+          ),
+        ],
+      );
+    }
+
+    return Selector<DesktopSettingsService, ColorScheme>(
+      selector: (p0, p1) => p1.appearanceColorScheme,
+      builder: (context, value, _) {
+        _currentColorScheme = value;
+        return RadioGroup(
+          value: _currentColorScheme.index,
+          onChanged: (value) async {
+            try {
+              final settings = context.read<DesktopSettingsService>();
+              await settings.setAppearanceColorScheme(ColorScheme.values[value]);
+            } catch (e) {
+              debugPrint("Failed to set color scheme: $e");
+            }
+          },
+          child: ComponentTheme<RadioCardTheme>(
+            data: const RadioCardTheme(
+              padding: EdgeInsets.zero,
+            ),
+            child: SearchableListTileGroup(
+              "appearance-theme",
+              title: "Theme",
+              children: [
+                CustomListTile(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    spacing: 12 * Theme.of(context).scaling,
+                    children: [
+                      el(0, "Light", SvgPicture.asset("assets/appearance/light.svg")),
+                      el(1, "Dark", SvgPicture.asset("assets/appearance/dark.svg")),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+    );
+  }
+
+  Widget _buildWallpaperTile(ThemeData theme) {
     return Selector<DesktopSettingsService, String>(
       selector: (p0, p1) => p1.appearanceWallpaper,
       builder: (context, value, _) {
@@ -148,41 +246,32 @@ class _AppearancePageState extends State<AppearancePage> {
           _wallpaperFile = File(value);
           _wallpaperFallbackFile = _wallpaperFile;
         }
-        return SettingsPageBase(
-          page: AppearancePage.kPage,
-          onGetSearchKey: (id) => _searchEntryKeys[id],
-          services: [
-            context.watch<DesktopSettingsService>()
-          ],
+        return SearchableListTileGroup(
+          "appearance-wallpaper",
+          title: "Wallpaper",
           children: [
-            SearchableListTileGroup(
-              "appearance-wallpaper",
-              title: "Wallpaper",
-              children: [
-                SearchableListTile.withSwitch(
-                  "appearance-wallpaper-random",
-                  title: Text("Use random wallpaper"),
-                  subtitle: Text("Whether to randomly pick the wallpaper to use."),
-                  leading: const Icon(Icons.shuffle),
-                  value: _random,
-                  onChanged: (v) async {
-                    final wallpaper = v ? null : _wallpaperFallbackFile;
-                    try {
-                      await _setWallpaper(wallpaper);
-                    } catch (e) {
-                      debugPrint("Failed to set random wallpaper.");
-                    }
-                  },
-                ),
-                CustomListTile(
-                  enabled: !_random,
-                  child: _buildWallpaperPreview(theme),
-                ),
-              ],
+            SearchableListTile.withSwitch(
+              "appearance-wallpaper-random",
+              title: Text("Use random wallpaper"),
+              subtitle: Text("Whether to randomly pick the wallpaper to use."),
+              leading: const Icon(Icons.shuffle),
+              value: _randomWallpaper,
+              onChanged: (v) async {
+                final wallpaper = v ? null : _wallpaperFallbackFile;
+                try {
+                  await _setWallpaper(wallpaper);
+                } catch (e) {
+                  debugPrint("Failed to set random wallpaper.");
+                }
+              },
+            ),
+            CustomListTile(
+              enabled: !_randomWallpaper,
+              child: _buildWallpaperPreview(theme),
             ),
           ],
         );
-      },
+      }
     );
   }
 
@@ -192,7 +281,7 @@ class _AppearancePageState extends State<AppearancePage> {
       fit: StackFit.passthrough,
       children: [
         DisabledImage(
-          disabled: _random,
+          disabled: _randomWallpaper,
           child: Image.file(
             _wallpaperFile ?? _wallpaperFallbackFile ?? File(""),
             height: height,

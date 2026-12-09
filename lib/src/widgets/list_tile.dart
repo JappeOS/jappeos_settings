@@ -202,7 +202,7 @@ class CustomListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.all(Theme.of(context).scaling * 8),
+      padding: EdgeInsets.all(Theme.of(context).scaling * 12),
       child: _enabledGate(context, child),
     );
   }

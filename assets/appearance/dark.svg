@@ -1,0 +1,14 @@
+<svg width="153" height="100" viewBox="0 0 153 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="153" height="100" fill="#101113"/>
+<rect width="153" height="25" fill="#262A33"/>
+<rect x="4" y="4" width="17" height="17" rx="8.5" fill="white" fill-opacity="0.9"/>
+<rect x="26" y="4" width="17" height="17" rx="8.5" fill="white" fill-opacity="0.9"/>
+<rect x="110" y="4" width="39" height="17" rx="8.5" fill="white" fill-opacity="0.9"/>
+<rect x="4" y="29" width="145" height="10" rx="5" fill="white" fill-opacity="0.83"/>
+<rect x="4" y="43" width="109" height="10" rx="5" fill="white" fill-opacity="0.83"/>
+<rect x="4" y="57" width="98" height="10" rx="5" fill="white" fill-opacity="0.38"/>
+<rect x="4" y="71" width="90" height="10" rx="5" fill="white" fill-opacity="0.38"/>
+<rect x="111" y="57" width="38" height="38" rx="19" fill="white" fill-opacity="0.38"/>
+<rect x="4" y="85" width="98" height="10" rx="5" fill="white" fill-opacity="0.38"/>
+<path d="M124.458 85H120.504L129.427 67.5455H134.183L137.302 85H133.347L131.225 71.5341H131.089L124.458 85ZM125.362 78.1392H134.702L134.208 81.0199H124.867L125.362 78.1392Z" fill="white" fill-opacity="0.55"/>
+</svg>

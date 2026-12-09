@@ -14,7 +14,7 @@
 //  You should have received a copy of the GNU Affero General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:jappeos_services/jappeos_services.dart';
+import 'package:jappeos_services/jappeos_services.dart' as svc;
 import 'package:provider/provider.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
@@ -36,33 +36,28 @@ class _AppState extends State<App> {
   @override
   Widget build(BuildContext context) {
     const title = 'Settings';
-    return JappeosServiceProvider(
+    return svc.JappeosServiceProvider(
       child: MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => NavigationProvider()),
           ChangeNotifierProvider(create: (_) => SearchProvider()),
         ],
-        child: ShadcnApp(
+        builder: (context, _) => ShadcnApp(
           title: title,
           theme: kThemeLight,
           darkTheme: kThemeDark,
-          themeMode: ThemeMode.dark,
+          themeMode: context
+              .select<svc.DesktopSettingsService, svc.ColorScheme>(
+                (v) => v.appearanceColorScheme) == svc.ColorScheme.light
+                  ? ThemeMode.light
+                  : ThemeMode.dark,
           debugShowCheckedModeBanner: false,
           home: MainScaffold(title: title),
         ),
       ),
     );
   }
-
-  /*static ThemeData _getTheme(bool dark) => ThemeData(
-    colorScheme: dark
-        ? ColorSchemes.darkDefaultColor
-        : ColorSchemes.lightDefaultColor,
-    radius: 0.9,
-    surfaceOpacity: 0.85,
-    surfaceBlur: 9,
-  );*/
-
+  
   static ThemeData _getTheme(bool dark) {
     final subsurfaceOpacity = 0.125;
     return ThemeData(
