@@ -146,6 +146,7 @@ class _AppearancePageState extends State<AppearancePage> {
           _wallpaperFile = null;
         } else {
           _wallpaperFile = File(value);
+          _wallpaperFallbackFile = _wallpaperFile;
         }
         return SettingsPageBase(
           page: AppearancePage.kPage,
