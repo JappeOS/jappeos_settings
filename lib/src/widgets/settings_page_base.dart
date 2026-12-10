@@ -95,18 +95,22 @@ class _SettingsPageBaseState extends State<SettingsPageBase> {
     final theme = Theme.of(context);
     switch (state) {
       case _SettingsPageState.unavailable:
-        return FeedbackState(
-          icon: Icons.block,
-          iconForeground: Colors.yellow,
-          title: "Service unavailable",
-          description: "One or more of the required services are unavailable.",
+        return Center(
+          child: FeedbackState(
+            icon: Icons.block,
+            iconForeground: Colors.yellow,
+            title: "Service unavailable",
+            description: "One or more of the required services are unavailable.",
+          ),
         );
       case _SettingsPageState.failed:
-        return FeedbackState(
-          icon: Icons.warning,
-          iconForeground: Colors.red,
-          title: "Service failed to load",
-          description: "One or more of the required services failed to load.",
+        return Center(
+          child: FeedbackState(
+            icon: Icons.warning,
+            iconForeground: Colors.red,
+            title: "Service failed to load",
+            description: "One or more of the required services failed to load.",
+          ),
         );
       case _SettingsPageState.loading:
         return Center(

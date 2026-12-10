@@ -106,7 +106,7 @@ class _AppState extends State<App> {
   /// Light defaultcolor color scheme.
   static ColorScheme _getLightDefaultColor(double surfaceOpacity) {
     final bgColor = Color(0xFFFFFFFF);
-    final extraTranspConstrast = 0.1;
+    final extraTranspConstrast = 0.075;
     return ColorScheme(
       brightness: Brightness.light,
       background: bgColor,
@@ -137,7 +137,11 @@ class _AppState extends State<App> {
       accentForeground: Color(0xFF171717),
       destructive: Color(0xFFE7000B),
       border: Color(0xFFE5E5E5),
-      input: Color(0xFFE5E5E5),
+      input: _calculateTransparentColorClamped(
+        bgColor: bgColor,
+        bgSecondaryColor: Color(0xFFE5E5E5).getContrastColor(extraTranspConstrast),
+        surfaceOpacity: surfaceOpacity,
+      ),
       ring: Color(0xFFA1A1A1),
       chart1: Color(0xFFF54900),
       chart2: Color(0xFF009689),
@@ -146,7 +150,7 @@ class _AppState extends State<App> {
       chart5: Color(0xFFFE9A00),
       sidebar: _calculateTransparentColorClamped(
         bgColor: bgColor,
-        bgSecondaryColor: Color(0xFFFAFAFA).getContrastColor(extraTranspConstrast),
+        bgSecondaryColor: Color(0xFFFAFAFA).getContrastColor(0),
         surfaceOpacity: surfaceOpacity,
       ),
       sidebarForeground: Color(0xFF0A0A0A),
@@ -193,7 +197,11 @@ class _AppState extends State<App> {
       accentForeground: Color(0xFFFAFAFA),
       destructive: Color(0xFFFF6467),
       border: Color(0x1AFFFFFF),
-      input: Color(0x26FFFFFF),
+      input: _calculateTransparentColorClamped(
+        bgColor: bgColor,
+        bgSecondaryColor: Color(0x26FFFFFF).getContrastColor(extraTranspConstrast),
+        surfaceOpacity: surfaceOpacity,
+      ),
       ring: Color(0xFF737373),
       chart1: Color(0xFF1447E6),
       chart2: Color(0xFF00BC7D),
