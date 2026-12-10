@@ -19,7 +19,7 @@ jobs:
     with:
       package-name: jappeos-settings
       flutter: true
-      flutter-version: "3.50.0"
+      flutter-version: "3.44.6"
       channel: ${{ github.ref_name }}
       commit-sha: ${{ needs.release.outputs.commit-sha }}
     secrets: inherit
