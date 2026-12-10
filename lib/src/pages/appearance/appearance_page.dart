@@ -195,9 +195,10 @@ class _AppearancePageState extends State<AppearancePage> {
       );
     }
 
-    return Selector<DesktopSettingsService, ColorScheme>(
+    return Selector<DesktopSettingsService, ColorScheme?>(
       selector: (p0, p1) => p1.appearanceColorScheme,
       builder: (context, value, _) {
+        if (value == null) return SizedBox.shrink();
         _currentColorScheme = value;
         return RadioGroup(
           value: _currentColorScheme.index,

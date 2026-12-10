@@ -14,6 +14,8 @@
 //  You should have received a copy of the GNU Affero General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:async';
+
 import 'package:jappeos_services/jappeos_services.dart' as svc;
 import 'package:provider/provider.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
@@ -30,8 +32,26 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
+  static const int _kInitThemeTimeoutMs = 100;
   final kThemeLight = _getTheme(false);
   final kThemeDark = _getTheme(true);
+  late final Timer _initTimer;
+  bool _initTimerRanOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initTimer = Timer(
+      const Duration(milliseconds: _kInitThemeTimeoutMs),
+      () => setState(() => _initTimerRanOut = true),
+    );
+  }
+
+  @override
+  void dispose() {
+    _initTimer.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,22 +62,35 @@ class _AppState extends State<App> {
           ChangeNotifierProvider(create: (_) => NavigationProvider()),
           ChangeNotifierProvider(create: (_) => SearchProvider()),
         ],
-        builder: (context, _) => ShadcnApp(
-          title: title,
-          theme: kThemeLight,
-          darkTheme: kThemeDark,
-          themeMode: context
-              .select<svc.DesktopSettingsService, svc.ColorScheme>(
-                (v) => v.appearanceColorScheme) == svc.ColorScheme.light
-                  ? ThemeMode.light
-                  : ThemeMode.dark,
-          debugShowCheckedModeBanner: false,
-          home: MainScaffold(title: title),
-        ),
+        builder: (context, _) {
+          final scheme = context.select<svc.DesktopSettingsService, svc.ColorScheme?>(
+            (v) => v.appearanceColorScheme,
+          );
+
+          ThemeMode mode;
+          if (scheme == svc.ColorScheme.light) {
+            mode = ThemeMode.light;
+            _initTimer.cancel();
+          } else if (scheme == svc.ColorScheme.dark) {
+            mode = ThemeMode.dark;
+            _initTimer.cancel();
+          } else {
+            mode = ThemeMode.system;
+          }
+
+          return !_initTimer.isActive || _initTimerRanOut ? ShadcnApp(
+            title: title,
+            theme: kThemeLight,
+            darkTheme: kThemeDark,
+            themeMode: mode,
+            debugShowCheckedModeBanner: false,
+            home: MainScaffold(title: title),
+          ) : SizedBox.shrink();
+        }
       ),
     );
   }
-  
+
   static ThemeData _getTheme(bool dark) {
     final subsurfaceOpacity = 0.125;
     return ThemeData(
