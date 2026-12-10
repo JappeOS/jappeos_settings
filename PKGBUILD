@@ -1,6 +1,6 @@
 pkgname=jappeos_settings
-pkgver=0.1.2
-_tag=dev-v0.1.2
+pkgver=0.1.3
+_tag=dev-v0.1.3
 pkgrel=1
 pkgdesc="A GUI app for managing settings for JappeOS."
 arch=('x86_64')
